@@ -110,6 +110,19 @@ classdef tGmdOffline < matlab.unittest.TestCase
             tc.verifyTrue(all(ismember({'ISO3','year'}, df.Properties.VariableNames)));
         end
 
+        function sourceFiltersCountryWithoutVariable(tc)
+            df = globalmacrodata.gmd('sources','IMF_IFS','country','USA');
+            tc.verifyGreaterThan(height(df), 0);
+            tc.verifyTrue(all(string(df.ISO3) == "USA"));
+        end
+
+        function sourceFiltersCountriesAndYears(tc)
+            df = globalmacrodata.gmd('sources','IMF_IFS','country',{'USA','CHN'}, ...
+                'start_year',2020,'end_year',2022);
+            tc.verifyEqual(sort(unique(string(df.ISO3)))', ["CHN" "USA"]);
+            tc.verifyTrue(all(df.year >= 2020 & df.year <= 2022));
+        end
+
         function sourceVariableSelect(tc)
             df = globalmacrodata.gmd('sources','IMF_IFS','variables','CA_USD');
             tc.verifyTrue(ismember('IMF_IFS_CA_USD', df.Properties.VariableNames));

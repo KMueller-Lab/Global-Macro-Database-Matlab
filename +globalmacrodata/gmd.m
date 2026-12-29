@@ -230,7 +230,7 @@ function df = gmd(opts)
         return;
     end
     if hasSources
-        df = loadSourceData(char(string(sources)), anything, countryArg);
+        df = loadSourceData(char(string(sources)), anything, countryArg, startYear, endYear);
         return;
     end
 
@@ -433,7 +433,7 @@ function df = dropAllMissingColumns(df)
     df = df(:, ~drop);
 end
 
-function out = loadSourceData(srcName, anything, countryArg)
+function out = loadSourceData(srcName, anything, countryArg, startYear, endYear)
     [name, csColPrefix] = normalizeSourceName(srcName);
     srcTokens = tokens(name);
     if numel(srcTokens) > 1
@@ -483,11 +483,7 @@ function out = loadSourceData(srcName, anything, countryArg)
             if ismember('id', srcDf.Properties.VariableNames)
                 keep{end+1} = 'id';
             end
-            out = srcDf(:, keep);
-            if ~strcmp(countryArg, '')
-                target = upper(countryArg);
-                out = out(upper(string(out.ISO3)) == string(target), :);
-            end
+            out = filterSourceData(srcDf(:, keep), countryArg, startYear, endYear);
             return;
         end
         avail = stripSourcePrefix(srcDf.Properties.VariableNames, prefix);
@@ -495,5 +491,18 @@ function out = loadSourceData(srcName, anything, countryArg)
             anything, strjoin(avail, ' ')));
     end
 
-    out = srcDf;
+    out = filterSourceData(srcDf, countryArg, startYear, endYear);
+end
+
+function df = filterSourceData(df, countryArg, startYear, endYear)
+    % Apply the country and year filters to one source's data, then drop
+    % columns left empty (parity with Stata, Python and R).
+    if ~strcmp(countryArg, '') && ismember('ISO3', df.Properties.VariableNames)
+        targets = string(tokens(upper(countryArg)));
+        df = df(ismember(upper(string(df.ISO3)), targets), :);
+    end
+    df = applyYearRange(df, startYear, endYear);
+    if height(df) > 0
+        df = dropAllMissingColumns(df);
+    end
 end
