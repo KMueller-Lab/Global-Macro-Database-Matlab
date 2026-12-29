@@ -8,7 +8,7 @@ classdef tGmd < matlab.unittest.TestCase
         function printOptionGmd(tc)
             out = evalc("globalmacrodata.gmd('print_option','GMD');");
             tc.verifySubstring(out, 'Global Macro Database');
-            tc.verifySubstring(out, '33714');
+            tc.verifySubstring(out, 'Very Long-Run Costs of Financial Crises');
         end
 
         function printOptionStata(tc)

@@ -15,7 +15,7 @@ function printSummary(df, anything, country, selectedVersion, versionOpt, raw, s
         return;
     end
 
-    emit('Global Macro Database by Müller, Xu, Lehbib, and Chen (2025)');
+    emit('Global Macro Database by Müller, Xu, and Lehbib (2026)');
     emit('Website: https://www.globalmacrodata.com');
     emit('');
     emit('When using these data, please cite:');
